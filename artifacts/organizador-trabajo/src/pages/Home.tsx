@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock } from "lucide-react";
+import StatsSection from "@/components/StatsSection";
 
 const TASA_DOLAR = 4000;
 
@@ -459,6 +460,13 @@ export default function Home() {
           </div>
 
         </div>
+
+        {registros.length > 0 && (
+          <div className="mt-8">
+            <StatsSection registros={registros} />
+          </div>
+        )}
+
       </div>
     </div>
   );
