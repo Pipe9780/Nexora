@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "PwhlgHbeDTMJ_RJHoFbhi"
+uri = "file://mi-organizador-trabajo.tar.gz"
+type = "unspecified"
+title = "Mi Organizador de Trabajo — Proyecto completo"
