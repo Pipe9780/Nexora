@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Trabajo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📊 Mi Organizador de Trabajo</h1>
+
+    <div class="card">
+
+        <h2>Registrar Jornada</h2>
+
+        <label>Fecha:</label>
+        <input type="date" id="fecha">
+
+        <label>Hora de Inicio:</label>
+        <input type="time" id="horaInicio">
+
+        <label>Hora de Fin:</label>
+        <input type="time" id="horaFin">
+
+        <label>Ganancia del Día ($):</label>
+        <input type="number" id="ganancia">
+
+        <label>Moneda:</label>
+        <select id="moneda">
+            <option value="USD">Dólares (USD)</option>
+            <option value="COP">Pesos Colombianos (COP)</option>
+        </select>
+
+        <button id="guardarBtn">Guardar Registro</button>
+
+    </div>
+
+    <div class="card">
+        <h2>Resumen</h2>
+        <p>Total Hoy: <span id="totalHoy">0 USD / 0 COP</span></p>
+        <p>Total Semana: <span id="totalSemana">0 USD / 0 COP</span></p>
+        <p>Total Quincena: <span id="totalQuincena">0 USD / 0 COP</span></p>
+    </div>
+
+    <div class="card">
+        <h2>Historial</h2>
+        <ul id="historial"></ul>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
