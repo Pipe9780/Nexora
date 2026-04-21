@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2 } from "lucide-react";
+import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock } from "lucide-react";
 
 const TASA_DOLAR = 4000;
 
@@ -24,8 +24,9 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function Home() {
-  const { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro } = useRegistros();
+  const { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro, inicioQuincena, setInicioQuincena } = useRegistros();
   const [editandoIndex, setEditandoIndex] = useState<number | null>(null);
+  const [quincenaInput, setQuincenaInput] = useState("");
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -88,51 +89,45 @@ export default function Home() {
     let quincenaCOP = 0;
 
     const hoy = new Date();
-    // Normalizing today to local string to compare with "YYYY-MM-DD"
     const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-    
-    const diaHoy = hoy.getDate();
-    const mesHoy = hoy.getMonth();
-    const añoHoy = hoy.getFullYear();
 
     const inicioSemana = new Date(hoy);
     inicioSemana.setHours(0, 0, 0, 0);
-    // Adjust to Monday
     const day = inicioSemana.getDay();
     const diff = inicioSemana.getDate() - day + (day === 0 ? -6 : 1);
     inicioSemana.setDate(diff);
-    
+
     const finSemana = new Date(inicioSemana);
     finSemana.setDate(inicioSemana.getDate() + 6);
     finSemana.setHours(23, 59, 59, 999);
 
+    const quincenaStart = inicioQuincena
+      ? (() => {
+          const parts = inicioQuincena.split("-");
+          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          d.setHours(0, 0, 0, 0);
+          return d;
+        })()
+      : null;
+
     registros.forEach((r) => {
       const parts = r.fecha.split("-");
       const rDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      
+
       const valorUSD = r.moneda === "USD" ? r.dinero : r.dinero / TASA_DOLAR;
       const valorCOP = r.moneda === "COP" ? r.dinero : r.dinero * TASA_DOLAR;
 
-      // Hoy
       if (r.fecha === hoyStr) {
         hoyUSD += valorUSD;
         hoyCOP += valorCOP;
       }
 
-      // Semana
       if (rDate >= inicioSemana && rDate <= finSemana) {
         semanaUSD += valorUSD;
         semanaCOP += valorCOP;
       }
 
-      // Quincena
-      const rDia = rDate.getDate();
-      const rMes = rDate.getMonth();
-      const rAño = rDate.getFullYear();
-
-      const isMismaQuincena = (diaHoy <= 15 && rDia <= 15) || (diaHoy > 15 && rDia > 15);
-      
-      if (isMismaQuincena && rMes === mesHoy && rAño === añoHoy) {
+      if (quincenaStart && rDate >= quincenaStart) {
         quincenaUSD += valorUSD;
         quincenaCOP += valorCOP;
       }
@@ -143,7 +138,7 @@ export default function Home() {
       semana: { usd: semanaUSD, cop: semanaCOP },
       quincena: { usd: quincenaUSD, cop: quincenaCOP }
     };
-  }, [registros]);
+  }, [registros, inicioQuincena]);
 
   if (!isLoaded) return null;
 
@@ -311,14 +306,65 @@ export default function Home() {
                 <div className="p-4 rounded-xl bg-card border flex justify-between items-center">
                   <div>
                     <p className="text-sm text-muted-foreground font-medium mb-1">Total Quincena</p>
-                    <p className="text-xl font-bold text-primary">{formatCurrency(resumen.quincena.usd, "USD")}</p>
+                    {inicioQuincena ? (
+                      <p className="text-xl font-bold text-primary">{formatCurrency(resumen.quincena.usd, "USD")}</p>
+                    ) : (
+                      <p className="text-sm text-amber-400 font-medium">Sin fecha de inicio</p>
+                    )}
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-muted-foreground font-medium mb-1">En COP</p>
-                    <p className="text-lg font-medium">{formatCurrency(resumen.quincena.cop, "COP")}</p>
+                    {inicioQuincena ? (
+                      <>
+                        <p className="text-sm text-muted-foreground font-medium mb-1">En COP</p>
+                        <p className="text-lg font-medium">{formatCurrency(resumen.quincena.cop, "COP")}</p>
+                      </>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Configura abajo</p>
+                    )}
                   </div>
                 </div>
 
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-lg border-primary/10">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <CalendarClock className="w-4 h-4 text-primary" />
+                  Inicio de Quincena
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {inicioQuincena && (
+                  <div className="text-sm text-muted-foreground bg-card border rounded-lg px-3 py-2">
+                    Quincena activa desde: <span className="font-semibold text-foreground">{inicioQuincena}</span>
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <Input
+                    type="date"
+                    value={quincenaInput}
+                    onChange={(e) => setQuincenaInput(e.target.value)}
+                    className="flex-1"
+                    data-testid="input-inicio-quincena"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (quincenaInput) {
+                        setInicioQuincena(quincenaInput);
+                        setQuincenaInput("");
+                      }
+                    }}
+                    disabled={!quincenaInput}
+                    data-testid="button-set-quincena"
+                  >
+                    {inicioQuincena ? "Actualizar" : "Iniciar"}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Selecciona la fecha en que empezó tu quincena actual. Se guarda automáticamente y solo la cambias cuando empieces una nueva.
+                </p>
               </CardContent>
             </Card>
           </div>

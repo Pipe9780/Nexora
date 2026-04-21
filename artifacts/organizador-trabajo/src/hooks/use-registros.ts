@@ -10,6 +10,7 @@ export interface Registro {
 
 export function useRegistros() {
   const [registros, setRegistros] = useState<Registro[]>([]);
+  const [inicioQuincena, setInicioQuincenaState] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -18,8 +19,12 @@ export function useRegistros() {
       if (stored) {
         setRegistros(JSON.parse(stored));
       }
+      const storedQuincena = localStorage.getItem("inicioQuincena");
+      if (storedQuincena) {
+        setInicioQuincenaState(storedQuincena);
+      }
     } catch (e) {
-      console.error("Failed to load records from localStorage", e);
+      console.error("Failed to load from localStorage", e);
     }
     setIsLoaded(true);
   }, []);
@@ -45,5 +50,18 @@ export function useRegistros() {
     saveRegistros(newRegistros);
   };
 
-  return { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro };
+  const setInicioQuincena = (fecha: string) => {
+    setInicioQuincenaState(fecha);
+    localStorage.setItem("inicioQuincena", fecha);
+  };
+
+  return {
+    registros,
+    isLoaded,
+    addRegistro,
+    updateRegistro,
+    deleteRegistro,
+    inicioQuincena,
+    setInicioQuincena,
+  };
 }
