@@ -25,3 +25,16 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Mi Organizador de Trabajo (`artifacts/organizador-trabajo`)
+- React + Vite frontend. Dark navy theme. All data in localStorage (no DB).
+- Features: log work sessions (date, start/end time, earnings in USD/COP), history with edit/delete, financial summary (today/week/quincena), stats with bar chart, morning vs afternoon comparison.
+- Live USD→COP exchange rate via backend proxy (`/api/tasa-dolar`), sourced from `@fawazahmed0/currency-api` on jsDelivr CDN.
+- localStorage keys: `registros` (array of Registro), `inicioQuincena` (date string).
+
+### API Server (`artifacts/api-server`)
+- Express 5 backend. Mounted at `/api`.
+- Routes: `GET /api/healthz`, `GET /api/tasa-dolar` (proxies exchange rate from fawazahmed0 CDN, returns 7-day history).
+- Vite frontend proxies `/api` → `localhost:8080`.

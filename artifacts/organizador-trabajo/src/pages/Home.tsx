@@ -11,8 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock } from "lucide-react";
 import StatsSection from "@/components/StatsSection";
-
-const TASA_DOLAR = 4000;
+import TasaDolarWidget from "@/components/TasaDolarWidget";
+import { useTasaDolar } from "@/hooks/use-tasa-dolar";
 
 const formSchema = z.object({
   fecha: z.string().min(1, "La fecha es requerida"),
@@ -26,6 +26,8 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function Home() {
   const { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro, inicioQuincena, setInicioQuincena } = useRegistros();
+  const tasaInfo = useTasaDolar();
+  const tasaDolar = tasaInfo.tasa;
   const [editandoIndex, setEditandoIndex] = useState<number | null>(null);
   const [quincenaInput, setQuincenaInput] = useState("");
 
@@ -115,8 +117,8 @@ export default function Home() {
       const parts = r.fecha.split("-");
       const rDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
 
-      const valorUSD = r.moneda === "USD" ? r.dinero : r.dinero / TASA_DOLAR;
-      const valorCOP = r.moneda === "COP" ? r.dinero : r.dinero * TASA_DOLAR;
+      const valorUSD = r.moneda === "USD" ? r.dinero : r.dinero / tasaDolar;
+      const valorCOP = r.moneda === "COP" ? r.dinero : r.dinero * tasaDolar;
 
       if (r.fecha === hoyStr) {
         hoyUSD += valorUSD;
@@ -139,7 +141,7 @@ export default function Home() {
       semana: { usd: semanaUSD, cop: semanaCOP },
       quincena: { usd: quincenaUSD, cop: quincenaCOP }
     };
-  }, [registros, inicioQuincena]);
+  }, [registros, inicioQuincena, tasaDolar]);
 
   if (!isLoaded) return null;
 
@@ -155,7 +157,7 @@ export default function Home() {
     <div className="min-h-[100dvh] w-full pb-20 pt-8 px-4 md:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         
-        <header className="flex flex-col items-center justify-center text-center space-y-2 mb-10">
+        <header className="flex flex-col items-center justify-center text-center space-y-2 mb-6">
           <div className="bg-primary/20 p-4 rounded-full mb-2">
             <Wallet className="w-10 h-10 text-primary" />
           </div>
@@ -164,6 +166,8 @@ export default function Home() {
             Registra tus jornadas, lleva control de tu tiempo y entiende tus ganancias en USD y COP.
           </p>
         </header>
+
+        <TasaDolarWidget tasaInfo={tasaInfo} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
@@ -409,7 +413,7 @@ export default function Home() {
                               {registro.dinero} {registro.moneda}
                             </span>
                             <span className="text-xs text-muted-foreground ml-2">
-                              (~ {formatCurrency(registro.moneda === "USD" ? registro.dinero * TASA_DOLAR : registro.dinero / TASA_DOLAR, registro.moneda === "USD" ? "COP" : "USD")})
+                              (~ {formatCurrency(registro.moneda === "USD" ? registro.dinero * tasaDolar : registro.dinero / tasaDolar, registro.moneda === "USD" ? "COP" : "USD")})
                             </span>
                           </div>
                         </div>
@@ -463,7 +467,7 @@ export default function Home() {
 
         {registros.length > 0 && (
           <div className="mt-8">
-            <StatsSection registros={registros} />
+            <StatsSection registros={registros} tasaDolar={tasaDolar} />
           </div>
         )}
 

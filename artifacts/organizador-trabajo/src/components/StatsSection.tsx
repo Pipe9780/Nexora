@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, BarChart2, Award, Sunrise, Sunset } from "lucide-react";
 import { Registro } from "@/hooks/use-registros";
 
-const TASA_DOLAR = 4000;
 const UMBRAL_BUENO = 50;
 const UMBRAL_NORMAL = 30;
 
@@ -30,6 +29,7 @@ const DIAS_ES_LARGO = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Vi
 
 interface Props {
   registros: Registro[];
+  tasaDolar: number;
 }
 
 interface TooltipPayload {
@@ -51,7 +51,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Toolti
   );
 }
 
-export default function StatsSection({ registros }: Props) {
+export default function StatsSection({ registros, tasaDolar }: Props) {
   const { chartData, mejorDia, peorDia, promedio, totalDias, manana, tarde } = useMemo(() => {
     const porFecha: Record<string, number> = {};
     let mananaUSD = 0;
@@ -60,7 +60,7 @@ export default function StatsSection({ registros }: Props) {
     let tardeCount = 0;
 
     registros.forEach((r) => {
-      const usd = r.moneda === "USD" ? r.dinero : r.dinero / TASA_DOLAR;
+      const usd = r.moneda === "USD" ? r.dinero : r.dinero / tasaDolar;
       porFecha[r.fecha] = (porFecha[r.fecha] || 0) + usd;
 
       if (esMañana(r.inicio)) {
@@ -121,7 +121,7 @@ export default function StatsSection({ registros }: Props) {
         promedio: tardeCount > 0 ? tardeUSD / tardeCount : 0,
       },
     };
-  }, [registros]);
+  }, [registros, tasaDolar]);
 
   if (registros.length === 0) return null;
 
