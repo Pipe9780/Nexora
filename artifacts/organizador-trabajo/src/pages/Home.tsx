@@ -9,10 +9,25 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock, CheckCircle2 } from "lucide-react";
+import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock, CheckCircle2, Download } from "lucide-react";
 import StatsSection from "@/components/StatsSection";
 import TasaDolarWidget from "@/components/TasaDolarWidget";
+import Navbar from "@/components/Navbar";
 import { useTasaDolar } from "@/hooks/use-tasa-dolar";
+
+function exportarCSV(registros: Registro[], tasaDolar: number) {
+  const headers = ["Fecha","Hora Inicio","Hora Fin","Ganancia","Moneda","Equivalente USD","Equivalente COP"];
+  const rows = registros.map(r => {
+    const usd = r.moneda === "USD" ? r.dinero : r.dinero / tasaDolar;
+    const cop = r.moneda === "COP" ? r.dinero : r.dinero * tasaDolar;
+    return [r.fecha, r.inicio, r.fin, r.dinero, r.moneda, usd.toFixed(2), Math.round(cop)];
+  });
+  const csv = [headers, ...rows].map(row => row.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "jornadas_trabajo.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
 
 const formSchema = z.object({
   fecha: z.string().min(1, "La fecha es requerida"),
@@ -162,17 +177,23 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full pb-20 pt-6 px-3 sm:px-6 md:px-8">
-      <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8">
+    <div className="min-h-[100dvh] w-full bg-background">
+      <Navbar titulo="Finanzas de Trabajo" subtitulo="Jornadas, horas y ganancias" />
+      <div className="max-w-4xl mx-auto pb-20 pt-6 px-3 sm:px-6 md:px-8 space-y-5 sm:space-y-8">
         
         <header className="flex flex-col items-center justify-center text-center space-y-2 mb-4 sm:mb-6">
           <div className="bg-primary/20 p-3 sm:p-4 rounded-full mb-1 sm:mb-2">
             <Wallet className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">Mi Organizador de Trabajo</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">Finanzas de Trabajo</h1>
           <p className="text-muted-foreground text-xs sm:text-sm md:text-base max-w-sm sm:max-w-md px-2">
             Registra tus jornadas, lleva control de tu tiempo y entiende tus ganancias en USD y COP.
           </p>
+          {registros.length > 0 && (
+            <Button variant="outline" size="sm" className="gap-1.5 mt-2" onClick={() => exportarCSV(registros, tasaDolar)}>
+              <Download className="w-3.5 h-3.5" /> Exportar a Excel / CSV
+            </Button>
+          )}
         </header>
 
         <TasaDolarWidget tasaInfo={tasaInfo} />
