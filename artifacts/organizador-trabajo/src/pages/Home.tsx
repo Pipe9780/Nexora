@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock } from "lucide-react";
+import { DollarSign, Clock, CalendarDays, Wallet, Pencil, Trash2, CalendarClock, CheckCircle2 } from "lucide-react";
 import StatsSection from "@/components/StatsSection";
 import TasaDolarWidget from "@/components/TasaDolarWidget";
 import { useTasaDolar } from "@/hooks/use-tasa-dolar";
@@ -25,11 +25,19 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function Home() {
-  const { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro, inicioQuincena, setInicioQuincena } = useRegistros();
+  const { registros, isLoaded, addRegistro, updateRegistro, deleteRegistro, inicioQuincena, setInicioQuincena, ultimoGuardado } = useRegistros();
   const tasaInfo = useTasaDolar();
   const tasaDolar = tasaInfo.tasa;
   const [editandoIndex, setEditandoIndex] = useState<number | null>(null);
   const [quincenaInput, setQuincenaInput] = useState("");
+  const [mostrarGuardado, setMostrarGuardado] = useState(false);
+
+  useEffect(() => {
+    if (!ultimoGuardado) return;
+    setMostrarGuardado(true);
+    const t = setTimeout(() => setMostrarGuardado(false), 2500);
+    return () => clearTimeout(t);
+  }, [ultimoGuardado]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -154,24 +162,24 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full pb-20 pt-8 px-4 md:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-[100dvh] w-full pb-20 pt-6 px-3 sm:px-6 md:px-8">
+      <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8">
         
-        <header className="flex flex-col items-center justify-center text-center space-y-2 mb-6">
-          <div className="bg-primary/20 p-4 rounded-full mb-2">
-            <Wallet className="w-10 h-10 text-primary" />
+        <header className="flex flex-col items-center justify-center text-center space-y-2 mb-4 sm:mb-6">
+          <div className="bg-primary/20 p-3 sm:p-4 rounded-full mb-1 sm:mb-2">
+            <Wallet className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Mi Organizador de Trabajo</h1>
-          <p className="text-muted-foreground text-sm md:text-base max-w-md">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">Mi Organizador de Trabajo</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm md:text-base max-w-sm sm:max-w-md px-2">
             Registra tus jornadas, lleva control de tu tiempo y entiende tus ganancias en USD y COP.
           </p>
         </header>
 
         <TasaDolarWidget tasaInfo={tasaInfo} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
           
-          <div className="lg:col-span-5 space-y-8">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6 lg:space-y-8">
             <Card className="shadow-lg border-primary/20">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -274,6 +282,10 @@ export default function Home() {
                           Cancelar Edición
                         </Button>
                       )}
+                      <div className={`flex items-center justify-center gap-1.5 text-sm text-emerald-400 font-medium transition-all duration-500 ${mostrarGuardado ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none"}`}>
+                        <CheckCircle2 className="w-4 h-4" />
+                        Guardado en tu navegador
+                      </div>
                     </div>
                   </form>
                 </Form>
@@ -375,12 +387,20 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-7">
-            <Card className="shadow-lg h-full min-h-[500px]">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CalendarDays className="w-5 h-5 text-primary" />
-                  Historial de Jornadas
-                </CardTitle>
+            <Card className="shadow-lg h-full min-h-[300px] lg:min-h-[500px]">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarDays className="w-5 h-5 text-primary" />
+                    Historial de Jornadas
+                  </CardTitle>
+                  {registros.length > 0 && (
+                    <span className="text-xs text-emerald-400/80 flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" />
+                      {registros.length} registro{registros.length !== 1 ? "s" : ""} guardado{registros.length !== 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
               </CardHeader>
               <CardContent>
                 {registros.length === 0 ? (

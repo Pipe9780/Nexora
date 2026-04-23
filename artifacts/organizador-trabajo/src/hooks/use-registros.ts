@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 export interface Registro {
   fecha: string;
@@ -12,6 +12,7 @@ export function useRegistros() {
   const [registros, setRegistros] = useState<Registro[]>([]);
   const [inicioQuincena, setInicioQuincenaState] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [ultimoGuardado, setUltimoGuardado] = useState<Date | null>(null);
 
   useEffect(() => {
     try {
@@ -24,36 +25,66 @@ export function useRegistros() {
         setInicioQuincenaState(storedQuincena);
       }
     } catch (e) {
-      console.error("Failed to load from localStorage", e);
+      console.error("Error al cargar datos guardados:", e);
     }
     setIsLoaded(true);
   }, []);
 
-  const saveRegistros = (newRegistros: Registro[]) => {
+  const saveRegistros = useCallback((newRegistros: Registro[]) => {
     setRegistros(newRegistros);
-    localStorage.setItem("registros", JSON.stringify(newRegistros));
-  };
+    try {
+      localStorage.setItem("registros", JSON.stringify(newRegistros));
+      setUltimoGuardado(new Date());
+    } catch (e) {
+      console.error("Error al guardar datos:", e);
+    }
+  }, []);
 
-  const addRegistro = (registro: Registro) => {
-    saveRegistros([...registros, registro]);
-  };
+  const addRegistro = useCallback((registro: Registro) => {
+    setRegistros((prev) => {
+      const updated = [...prev, registro];
+      try {
+        localStorage.setItem("registros", JSON.stringify(updated));
+        setUltimoGuardado(new Date());
+      } catch (e) {
+        console.error("Error al guardar:", e);
+      }
+      return updated;
+    });
+  }, []);
 
-  const updateRegistro = (index: number, registro: Registro) => {
-    const newRegistros = [...registros];
-    newRegistros[index] = registro;
-    saveRegistros(newRegistros);
-  };
+  const updateRegistro = useCallback((index: number, registro: Registro) => {
+    setRegistros((prev) => {
+      const updated = [...prev];
+      updated[index] = registro;
+      try {
+        localStorage.setItem("registros", JSON.stringify(updated));
+        setUltimoGuardado(new Date());
+      } catch (e) {
+        console.error("Error al guardar:", e);
+      }
+      return updated;
+    });
+  }, []);
 
-  const deleteRegistro = (index: number) => {
-    const newRegistros = [...registros];
-    newRegistros.splice(index, 1);
-    saveRegistros(newRegistros);
-  };
+  const deleteRegistro = useCallback((index: number) => {
+    setRegistros((prev) => {
+      const updated = [...prev];
+      updated.splice(index, 1);
+      try {
+        localStorage.setItem("registros", JSON.stringify(updated));
+        setUltimoGuardado(new Date());
+      } catch (e) {
+        console.error("Error al guardar:", e);
+      }
+      return updated;
+    });
+  }, []);
 
-  const setInicioQuincena = (fecha: string) => {
+  const setInicioQuincena = useCallback((fecha: string) => {
     setInicioQuincenaState(fecha);
     localStorage.setItem("inicioQuincena", fecha);
-  };
+  }, []);
 
   return {
     registros,
@@ -63,5 +94,6 @@ export function useRegistros() {
     deleteRegistro,
     inicioQuincena,
     setInicioQuincena,
+    ultimoGuardado,
   };
 }
