@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -21,12 +21,15 @@ export default function Navbar({ titulo, subtitulo }: Props) {
         >
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div className="flex items-center gap-2 min-w-0">
-          <LayoutDashboard className="w-4 h-4 text-primary shrink-0" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img src="/nexora-logo.png" alt="Nexora" className="h-5 w-auto shrink-0 hidden sm:block" />
           <div className="min-w-0">
             <p className="font-semibold text-sm leading-tight truncate">{titulo}</p>
             {subtitulo && <p className="text-xs text-muted-foreground truncate">{subtitulo}</p>}
           </div>
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <span className="text-[10px] font-bold tracking-widest text-primary/60 uppercase hidden sm:block">Nexora Manager</span>
         </div>
       </div>
     </header>

@@ -270,10 +270,10 @@ export default function InventarioSupermercado() {
               {empresas.length > 0 && (
                 <div className="col-span-2 space-y-1.5">
                   <Label>Empresa / Tienda</Label>
-                  <Select value={form.empresaId} onValueChange={v => setForm(f => ({ ...f, empresaId: v }))}>
+                  <Select value={form.empresaId || "__none"} onValueChange={v => setForm(f => ({ ...f, empresaId: v === "__none" ? "" : v }))}>
                     <SelectTrigger><SelectValue placeholder="Seleccionar empresa..." /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Sin empresa</SelectItem>
+                      <SelectItem value="__none">Sin empresa</SelectItem>
                       {empresas.map(e => <SelectItem key={e.id} value={e.id}>{e.nombre}</SelectItem>)}
                     </SelectContent>
                   </Select>

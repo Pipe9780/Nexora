@@ -7,10 +7,11 @@ export interface Empresa {
   color: string;
   descripcion: string;
   activa: boolean;
+  logo?: string;
   createdAt: string;
 }
 
-const COLORS = ["#3b82f6","#8b5cf6","#10b981","#f59e0b","#ef4444","#06b6d4","#ec4899","#84cc16"];
+const COLORS = ["#7C3AED","#8b5cf6","#6d28d9","#a78bfa","#5b21b6","#4c1d95","#7c3aed","#c4b5fd"];
 
 export function useEmpresas() {
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
@@ -42,7 +43,11 @@ export function useEmpresas() {
 
   const updateEmpresa = useCallback((id: string, data: Partial<Empresa>) => {
     setEmpresas(prev => {
-      const updated = prev.map(e => e.id === id ? { ...e, ...data, iniciales: data.nombre ? data.nombre.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) : e.iniciales } : e);
+      const updated = prev.map(e => e.id === id ? {
+        ...e,
+        ...data,
+        iniciales: data.nombre ? data.nombre.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) : e.iniciales
+      } : e);
       localStorage.setItem("empresas", JSON.stringify(updated));
       return updated;
     });

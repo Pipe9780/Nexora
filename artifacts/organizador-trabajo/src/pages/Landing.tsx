@@ -1,6 +1,8 @@
 import { useLocation } from "wouter";
-import { Briefcase, Package, Users, Building2, Dumbbell, Heart, ArrowRight, Sparkles } from "lucide-react";
+import { Briefcase, Package, Users, Building2, Dumbbell, Heart, ArrowRight, LogOut, Settings } from "lucide-react";
 import { useEmpresas } from "@/hooks/use-empresas";
+import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/button";
 
 const modulos = [
   {
@@ -74,20 +76,39 @@ const modulos = [
 export default function Landing() {
   const [, navigate] = useLocation();
   const { empresas } = useEmpresas();
+  const { user, logout } = useAuth();
   const empresasActivas = empresas.filter(e => e.activa);
 
   return (
     <div className="min-h-[100dvh] w-full bg-background">
       {/* Header */}
       <div className="border-b border-white/10 bg-card/30 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-          <div className="flex items-start gap-4">
-            <div className="bg-primary/20 p-3 rounded-2xl shrink-0">
-              <Sparkles className="w-7 h-7 text-primary" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <img
+                src="/nexora-logo.png"
+                alt="Nexora Manager"
+                className="h-8 sm:h-10 w-auto"
+              />
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Nexora Manager</h1>
+                <p className="text-muted-foreground text-xs mt-0.5">
+                  {user ? <>Bienvenido, <span className="text-primary font-medium">{user.nombre}</span> · <span className="uppercase tracking-widest text-[10px] font-bold opacity-70">{user.rol}</span></> : "Organiza. Gestiona. Crece."}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Panel Principal</h1>
-              <p className="text-muted-foreground text-sm mt-1">Selecciona un módulo para comenzar a trabajar.</p>
+            <div className="flex items-center gap-2">
+              {user?.rol === "owner" && (
+                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground" onClick={() => navigate("/configuracion")}>
+                  <Settings className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Config</span>
+                </Button>
+              )}
+              {user && (
+                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground" onClick={logout}>
+                  <LogOut className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Salir</span>
+                </Button>
+              )}
             </div>
           </div>
 
@@ -100,12 +121,13 @@ export default function Landing() {
                   onClick={() => navigate("/empresas")}
                   className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-card hover:bg-card/80 transition-colors"
                 >
-                  <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0"
-                    style={{ backgroundColor: e.color }}
-                  >
-                    {e.iniciales}
-                  </span>
+                  {e.logo ? (
+                    <img src={e.logo} alt={e.nombre} className="w-4 h-4 rounded-full object-cover shrink-0" />
+                  ) : (
+                    <span className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white shrink-0" style={{ backgroundColor: e.color }}>
+                      {e.iniciales}
+                    </span>
+                  )}
                   {e.nombre}
                 </button>
               ))}
@@ -119,6 +141,7 @@ export default function Landing() {
 
       {/* Modules grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <p className="text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-4">Módulos disponibles</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {modulos.map(mod => {
             const Icon = mod.icono;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useEmpresas, Empresa } from "@/hooks/use-empresas";
 import Navbar from "@/components/Navbar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,9 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Building2, CheckCircle2, XCircle } from "lucide-react";
+import { Plus, Pencil, Trash2, Building2, CheckCircle2, XCircle, ImagePlus, X } from "lucide-react";
 
-const FORM_EMPTY = { nombre: "", descripcion: "", activa: true };
+const FORM_EMPTY = { nombre: "", descripcion: "", activa: true, logo: "" };
 
 export default function Empresas() {
   const { empresas, isLoaded, addEmpresa, updateEmpresa, deleteEmpresa } = useEmpresas();
@@ -19,6 +19,7 @@ export default function Empresas() {
   const [editando, setEditando] = useState<Empresa | null>(null);
   const [form, setForm] = useState(FORM_EMPTY);
   const [busqueda, setBusqueda] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const abrirNueva = () => {
     setEditando(null);
@@ -28,24 +29,50 @@ export default function Empresas() {
 
   const abrirEditar = (e: Empresa) => {
     setEditando(e);
-    setForm({ nombre: e.nombre, descripcion: e.descripcion, activa: e.activa });
+    setForm({ nombre: e.nombre, descripcion: e.descripcion, activa: e.activa, logo: e.logo ?? "" });
     setDialogOpen(true);
   };
 
   const guardar = () => {
     if (!form.nombre.trim()) return;
+    const data = { nombre: form.nombre, descripcion: form.descripcion, activa: form.activa, logo: form.logo };
     if (editando) {
-      updateEmpresa(editando.id, form);
+      updateEmpresa(editando.id, data);
     } else {
-      addEmpresa(form, empresas.length);
+      addEmpresa(data, empresas.length);
     }
     setDialogOpen(false);
+  };
+
+  const handleLogoUpload = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert("El logo no debe superar 2MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setForm(f => ({ ...f, logo: ev.target?.result as string ?? "" }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const filtradas = empresas.filter(e =>
     e.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
     e.descripcion.toLowerCase().includes(busqueda.toLowerCase())
   );
+
+  const EmpresaAvatar = ({ empresa, size = "md" }: { empresa: Empresa; size?: "sm" | "md" | "lg" }) => {
+    const sizeClass = { sm: "w-8 h-8 text-sm", md: "w-12 h-12 text-lg", lg: "w-16 h-16 text-2xl" }[size];
+    if (empresa.logo) {
+      return <img src={empresa.logo} alt={empresa.nombre} className={`${sizeClass} rounded-xl object-cover shrink-0`} />;
+    }
+    return (
+      <div className={`${sizeClass} rounded-xl flex items-center justify-center text-white font-bold shrink-0`} style={{ backgroundColor: empresa.color }}>
+        {empresa.iniciales}
+      </div>
+    );
+  };
 
   if (!isLoaded) return null;
 
@@ -56,15 +83,9 @@ export default function Empresas() {
       <div className="max-w-5xl mx-auto px-3 sm:px-6 py-6 space-y-5">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3">
-          <Input
-            placeholder="Buscar empresa..."
-            value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="flex-1"
-          />
+          <Input placeholder="Buscar empresa..." value={busqueda} onChange={e => setBusqueda(e.target.value)} className="flex-1" />
           <Button onClick={abrirNueva} className="shrink-0 gap-2">
-            <Plus className="w-4 h-4" />
-            Nueva Empresa
+            <Plus className="w-4 h-4" /> Nueva Empresa
           </Button>
         </div>
 
@@ -97,12 +118,7 @@ export default function Empresas() {
               <Card key={empresa.id} className={`border-white/10 transition-opacity ${!empresa.activa ? "opacity-60" : ""}`}>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-4">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0"
-                      style={{ backgroundColor: empresa.color }}
-                    >
-                      {empresa.iniciales}
-                    </div>
+                    <EmpresaAvatar empresa={empresa} size="md" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-semibold truncate">{empresa.nombre}</h3>
@@ -155,6 +171,41 @@ export default function Empresas() {
             <DialogTitle>{editando ? "Editar Empresa" : "Nueva Empresa"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Logo upload */}
+            <div className="space-y-1.5">
+              <Label>Logo / Imagen</Label>
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-16 h-16 rounded-xl border border-white/10 bg-card flex items-center justify-center overflow-hidden cursor-pointer hover:border-primary/40 transition-colors"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  {form.logo ? (
+                    <img src={form.logo} alt="Logo" className="w-full h-full object-cover" />
+                  ) : (
+                    <ImagePlus className="w-6 h-6 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Button variant="outline" size="sm" type="button" onClick={() => fileRef.current?.click()} className="gap-1.5 text-xs">
+                    <ImagePlus className="w-3.5 h-3.5" /> Subir imagen
+                  </Button>
+                  {form.logo && (
+                    <Button variant="ghost" size="sm" type="button" onClick={() => setForm(f => ({ ...f, logo: "" }))} className="gap-1.5 text-xs text-destructive hover:text-destructive">
+                      <X className="w-3.5 h-3.5" /> Eliminar
+                    </Button>
+                  )}
+                  <p className="text-xs text-muted-foreground">PNG, JPG hasta 2MB</p>
+                </div>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={e => e.target.files?.[0] && handleLogoUpload(e.target.files[0])}
+                />
+              </div>
+            </div>
+
             <div className="space-y-1.5">
               <Label>Nombre de la empresa *</Label>
               <Input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} placeholder="Ej: Tech Solutions SAS" />

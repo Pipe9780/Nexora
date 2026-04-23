@@ -1,0 +1,174 @@
+Necesito que realices mejoras, correcciones y nuevas funcionalidades en mi proyecto. Por favor sigue este orden de prioridad y asegúrate de no omitir ningún punto.
+
+1. CORREGIR ERROR ACTUAL (CRÍTICO)
+
+Hay un bug al editar productos de inventario o empresas:
+
+Error:
+
+"A <Select.Item /> must have a value prop that is not an empty string..."
+
+Solución esperada:
+
+Ningún <Select.Item> debe tener value=""
+Usar valores válidos (IDs o strings únicos)
+Mantener el placeholder funcional sin romper el Select
+Verificar TODOS los Select del proyecto, no solo uno
+Asegurar que el estado del Select no use valores vacíos inválidos
+2. MEJORAS EN EMPRESAS
+Permitir subir imagen/logo para cada empresa
+Mostrar el logo de forma organizada (avatar o thumbnail)
+Mantener diseño limpio, moderno y profesional
+Preparar estructura para que el logo se reutilice en toda la app
+
+⚠️ IMPORTANTE:
+Voy a proporcionar el logo de la empresa, así que el sistema debe estar preparado para:
+
+Guardarlo correctamente
+Mostrarlo en:
+listado de empresas
+encabezados
+navegación
+donde tenga sentido visual
+3. RELACIONES ENTRE ENTIDADES (MUY IMPORTANTE)
+
+La app debe funcionar como sistema multi-empresa:
+
+Inventario TI → cada activo asociado a una empresa
+Inventario de productos → cada producto asociado a una empresa
+Usuarios → cada usuario asociado a una empresa
+
+Objetivo:
+
+Filtrar, segmentar y gestionar todo por empresa
+
+IMPORTANTE:
+
+Si ya existe esta lógica, mejorarla (no duplicarla)
+Asegurar consistencia en toda la app
+4. UX / USABILIDAD
+Mejorar selección de empresa en:
+usuarios
+activos
+productos
+Formularios más claros e intuitivos
+Mantener coherencia visual en toda la app
+5. IDENTIDAD DE MARCA
+
+Actualizar toda la app:
+
+Empresa: Nexora
+Producto: Nexora Manager
+
+Cambiar:
+
+título de la página
+textos visibles
+branding general
+6. DISEÑO VISUAL (IMPORTANTE)
+
+Mejorar diseño con estilo SaaS moderno (modo oscuro preferido)
+
+Paleta principal (MORADO):
+
+#7C3AED (principal)
+#5B21B6 (oscuro)
+#A78BFA (claro)
+
+Neutrales:
+
+fondo oscuro (negro/gris)
+texto blanco
+
+Opcional:
+
+azul o verde para acciones (éxito)
+
+Objetivo:
+
+diseño limpio
+profesional
+moderno (tipo SaaS real)
+7. SISTEMA DE LOGIN Y USUARIOS
+
+Implementar autenticación:
+
+login con email y contraseña
+
+Roles:
+
+OWNER (yo):
+
+acceso total
+todas las empresas
+crear / editar / eliminar todo
+
+USER:
+
+solo su empresa
+acceso limitado
+
+⚠️ MUY IMPORTANTE:
+
+Además de implementarlo, necesito que me expliques claramente:
+
+Cómo se registran los usuarios
+Dónde se guardan los datos (base de datos, backend, etc.)
+Cómo funciona el login internamente
+Cómo puedo crear usuarios manualmente si lo necesito
+Cómo asegurar que mi usuario sea OWNER
+
+Explicación sencilla pero clara (no asumas que sé backend avanzado).
+
+8. CONTROL DE ACCESO
+Restringir datos por empresa
+Cada usuario solo ve lo suyo
+Aplicar permisos correctamente en toda la app
+9. NOTIFICACIONES / REGISTROS
+
+Quiero recibir información en:
+📩 pipe9780@outlook.com
+
+Ejemplos:
+
+nuevos usuarios
+cambios importantes
+
+Si no es posible email:
+
+implementar logs organizados
+alternativa funcional clara
+10. EXPORTACIÓN COMPLETA DEL PROYECTO
+
+Al finalizar:
+
+generar archivo exportable (.tar o similar)
+incluir TODO:
+frontend
+backend
+configs
+dependencias
+
+También incluir:
+
+Instrucciones claras para correr en local:
+
+VS Code
+WSL (Ubuntu)
+
+⚠️ IMPORTANTE:
+Ya he conectado este proyecto local antes → mantener compatibilidad
+
+PRIORIDAD GENERAL
+Bug del Select
+Relaciones por empresa
+Login y permisos
+Diseño (branding morado Nexora)
+Exportación
+NOTA FINAL
+
+Puedes tomar decisiones técnicas si algo ya existe o puede mejorarse, pero:
+
+NO duplicar lógica
+Mantener el sistema limpio y escalable
+Pensar como producto SaaS real (Nexora Manager)

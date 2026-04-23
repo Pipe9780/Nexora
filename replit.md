@@ -1,8 +1,19 @@
-# Workspace
+# Nexora Manager
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+Plataforma SaaS de gestión empresarial para freelancers. Módulos: finanzas de trabajo, empresas, usuarios, inventario TI, inventario de productos. pnpm workspace monorepo usando TypeScript.
+
+## Credenciales iniciales de acceso
+- **Email**: pipe9780@outlook.com
+- **Contraseña**: Nexora2024
+- **Rol**: OWNER (acceso total)
+
+## Marca
+- **Producto**: Nexora Manager  
+- **Slogan**: Organiza. Gestiona. Crece.
+- **Color principal**: #7C3AED (morado)
+- **Logo**: artifacts/organizador-trabajo/public/nexora-logo.png
 
 ## Stack
 
